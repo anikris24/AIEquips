@@ -1,0 +1,197 @@
+# VisCore Release Cybersecurity Activities Step by Step Guidelines
+
+The VisCore release cybersecurity workflow encompasses a series of critical verification steps to ensure the integrity and security of the deliverables. This process includes comprehensive vulnerability assessments using Polaris and Blackduck for open-source and third-party component analysis, SDL Binary scanning for identifying potential security flaws in compiled binaries, and Antivirus scanning to detect any malware threats. The final step involves validating that the release candidate meets all compliance and quality metrics by passing the defined security benchmarks on the Scorecard portal before the version can be officially released.
+
+This document serves as a comprehensive guide to the Cybersecurity tasks required for each Visualization Core sprint release. It assumes that the release branches have already been created and that all necessary testing has been completed.
+
+The following guidelines apply only to sprint-based deliverables. Major VisCore releases require additional reporting and a PQO approval process. A dedicated wiki page outlining the major release process is currently being developed. 
+
+The content in this wiki is primarily based on the knowledge transfer (KT) session conducted by Krunal Shah, and it summarizes the key points from the [recorded video](https://aveva.sharepoint.com/sites/VisualizationCorePlatform/_layouts/15/stream.aspx?id=%2Fsites%2FVisualizationCorePlatform%2FShared%20Documents%2FGeneral%2FKnowledge%20Sharing%2FVisCore%2FCybersecurity%2FVisCore%20Release%20Cyber%20Security%20Activities%2D20250915%5F121630%2DMeeting%20Recording%2Emp4&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2E348a6186%2Df1a3%2D400f%2Dba8e%2D4a461f964fcf). 
+
+### 1. Running the Security Orchestration Pipeline
+
+To initiate the security checks for the Visualization Core release, follow these steps:
+*   Go to the [VisCore Security Scan Orchestration Pipeline](https://dev.azure.com/AVEVA-VSTS/Visualization%20Core%20Platform/_build?definitionId=21126).
+    
+*   Click the **Run pipeline** button located at the top right corner of the page.
+    
+*   Enter the appropriate version number (e.g., **4.8** for this example).
+    
+*   Start the pipeline and wait for it to complete. The process typically takes approximately 2.5 hours.
+
+![image.png](/.attachments/image-ed4f9cd7-31b2-4085-b40f-fbb9096c359e.png)
+
+### 2. Checking Scan Results with Polaris
+
+After the Security Orchestration Pipeline completes, review the scan results in Polaris:
+*   Visit the [VisCore Polaris Page](https://osisoft.cop.blackduck.com/projects?filter=viscore) and identify the three associated projects.
+    
+*   Note the version or branch numbers linked to each project. Click on one project and ensure it is set to the same version used in **Step 1** (e.g., version 4.8).
+* Make sure the current release version is set as default branch in the settings page of the specific polaris repo project.
+
+![image.png](/.attachments/image-38d36785-2a0e-493f-8ecf-b3518907c0c1.png)
+    
+*   To review security issues, navigate to the **Issues** tab at the top of the page.
+    
+*   Filter the issues by:
+    *   **Severity:** Medium and High
+        
+    *   **Issue Kind:** Security
+        
+*   All issues matching these filters must be addressed. After fixing the issues, rerun the Security Orchestration Pipeline starting from **Step 1**.
+    
+*   If no issues are found, proceed to the next step.
+![image.png](/.attachments/image-91263cb5-ad28-48aa-8b3f-269ae94190e2.png)
+
+
+### 3. Black Duck Scan and Version Management
+
+The Black Duck project hierarchy is organized as follows:
+1.  Visualization Core Platform
+    
+2.  Visualization Core ViewApp
+    
+Within the Visualization Core ViewApp project, there are three subprojects mapped: VisCore.CommonUI, VisCore.Scripting, and VisCore.ViewAppCore.
+For each VisCore release, a new cloned version must be created and properly mapped at every level of this hierarchy in sequential order.
+
+This step involves managing project versions and ensuring accurate tracking of vulnerabilities in Black Duck:
+*   Navigate to the [Visualization Core Platform Black Duck page](https://aveva.app.blackduck.com/api/projects/8b5934a1-2106-43b7-8f59-95c44a6332e3).
+    
+*   Identify the latest released version (e.g., **4.7** if working on 4.8) and click the **three dots** on the right side of that version entry.
+
+![image.png](/.attachments/image-c389f33d-228b-40b1-89e9-6c57a79bcc30.png)
+    
+*   Select **Clone** to create a new version based on the previous release and confirm the cloning operation.
+    
+*   Go back to the cloned version’s base (e.g., 4.7) and mark it as **Released**, setting the release date appropriately, typically the last day of the previous sprint.
+    
+*   Then, select the newly cloned version, set its release date, and change its status to **In Development** under the version settings.
+    
+*   **Note:** You do not need to manually create new versions for the three smaller VisCore subprojects; the orchestration pipeline handles this automatically. However, ensure that the previous versions are correctly marked as released with the proper dates and statuses.
+    
+*   Next, manually map the new version:
+    *   Return to the top-level Visualization Core Platform project page.
+
+![image.png](/.attachments/image-4d8c2f49-dc25-4c65-a32b-a7cb3249b55e.png)
+        
+   *   Select the newly created version (for example, **4.9**).
+        
+   *   Click on the version number (e.g., **4.9**).
+        
+   *   Click the **three dots** on the right and select **Edit**.
+
+![image.png](/.attachments/image-836f8cc9-b14a-4318-9237-671b1afee689.png)
+       
+   *   Update the versioning details as needed and save your changes.
+
+![image.png](/.attachments/image-87c7401a-3d2d-4cf3-bded-c02c87f1e80e.png)
+        
+    
+*   Finally, select the newly mapped version from the list, then navigate to each subproject via the top right section of the screen.
+
+    ![image.png](/.attachments/image-e3e560e9-766f-4311-a1d9-154c1eafbb6c.png)
+
+*   Repeat the mapping and editing process for all three VisCore subcomponents.
+
+![image.png](/.attachments/image-cab048b6-1983-4036-b970-cae153644395.png)
+
+* After completing the mapping and generating the latest Black Duck report, ensure that all security and license issues have been resolved or mitigated. For any security issues that cannot be addressed in the current release, make sure appropriate remediation plans are created and approved by the Security Team.
+
+* Go to Security Tab of the individual repos like VisCore.CommonUI / VisCore.Scripting / VisCore.ViewAppCore, Update all necessary remediation information and then send an email to **Abe Neto** / **Security Team**  for pending Security remediations approval.
+
+**4. Binary Scan Inspection**
+*   Return to the standard [VisCore.Viewappcore Pipeline](https://dev.azure.com/AVEVA-VSTS/Visualization%20Core%20Platform/_build?definitionId=18071).
+    
+*   Ideally, if there are any copyright licensing problems, the binary scan step will automatically fail at this stage.
+
+    ![image.png](/.attachments/image-d4c5117e-f5a3-40ce-b4c4-fb15c1696c4a.png)
+
+*   To ensure accuracy, we will also manually examine the SDL binary scan report in CSV format.
+    
+*   Select the published artifacts.
+
+![image.png](/.attachments/image-64a34e69-9e06-44ea-98ba-a563b7ed4741.png)
+    
+
+*   Download the binary scan report from the location shown below:
+
+![image.png](/.attachments/image-2da69b13-3c67-4dd8-b1a7-431c02a897f6.png)
+
+* Perform above all "Binary Scan Inspection" steps for the VisCore.CommonUI and VisCore.Scripting repos.
+
+5. **[Scorecard](https://scorecard.radis.aveva.com/MyResponses/BrowseMeasurements?codeBaseId=1118&pageNumber=1)**
+
+- After all above steps are green and look good, it's time to complete the scorecard. Only move on to this when ALL other steps are done.
+
+- First we have to configure the scorecard portal to sync the version artifacts we are releasing.
+
+- Go to Scorecard Radis Admin [Radis Admin Area](https://admin.radis.aveva.com/).
+- Select the project "Visualization Core ViewApp" project.
+
+- Click the "Polaris" section of the admin page.
+
+![image.png](/.attachments/image-8b43bb7b-0005-4ef7-bebd-f2afe9c773f9.png)
+
+- Search for "visualization core viewapp".
+
+- Change this version to the new release branch version ![image.png](/.attachments/image-0c4fdc3d-2289-4e38-b6e7-093c335cb458.png)
+
+- You will need to change back to 'main' when process is over.
+
+- Go back to the admin page and click 'BlackDuck'
+
+- Before we do anything here, go back to the normal Black Duck page and navigate to the visualization core latest page and grab this string:
+
+![image.png](/.attachments/image-6a2b91ea-4805-4dff-b0f7-f45f04dc958e.png)
+
+- Go back to RADIS black duck and edit visualization core platform with that string here:
+
+![image.png](/.attachments/image-5346335e-69a5-405b-a100-436098846094.png)
+
+- Go to **[Scorecard](https://scorecard.radis.aveva.com/MyResponses/BrowseMeasurements?codeBaseId=1118&pageNumber=1)** portal.
+- Select the project "Visualization Core ViewApp" project.
+- Press this "recheck" button.
+
+![image.png](/.attachments/image-1cd7ea63-8f8a-482b-827d-053654073410.png)
+- Make sure all the required measurements are green. Any failed measurements must be fixed before the release.
+
+**6. Scorecard Report**
+
+* Once scorecard measurements looks good. We have to generate the below 2 reports.
+    1. Codebase Scorecard Summary Report
+    2. Deficient Required Impact report
+
+To generate the report.
+
+1. Click on the **Reports** menu on the top.
+2. Click on Scorecard Summary Report tile.
+
+![image.png](/.attachments/image-3f2692f2-e248-45fd-aff6-88eed7ed3e84.png)
+3. On the grid report make sure you select "Show as Table".
+
+![image.png](/.attachments/image-67650a87-27ff-4e67-a087-93bb8d371c6c.png)
+4. On the filters tab make sure you select the "Visualization Core ViewApp" as codebase.
+
+![image.png](/.attachments/image-7be02754-8493-444b-b03e-bee2e9e0a389.png)
+
+5. Click on the top right 3 dots and export the report.
+
+![image.png](/.attachments/image-e49cfa60-ea01-46a8-8fdb-266f698c3c57.png)
+
+6. Copy both the reports into new Release version folder created [at this location.]([Visualization Core Platform](https://aveva.sharepoint.com/:f:/r/sites/rnd.cybersecurity/Shared%20Documents/Team%20SDL%20Artifacts/Visualization%20Core%20Platform?csf=1&web=1&e=FzZVEP))
+
+---
+
+Note: for any questions or queries related to VisCore cybersecurity sprintly release process. Please send a message to [VisCore.Support Channel]([Support -VisCore | Visualization Core | Microsoft Teams](https://teams.microsoft.com/l/channel/19%3ANNvuTnwaWs_DieKgZ4HVuEdY2yrGWslZpEOwIzmzu5A1%40thread.tacv2/Support%20-VisCore?groupId=22e16f30-b60b-4194-a7f4-3425289160cf&tenantId=425a5546-5a6e-4f1b-ab62-23d91d07d893&ngc=true&allowXTenantAccess=true)).
+
+
+
+
+
+
+
+
+
+
+
+
